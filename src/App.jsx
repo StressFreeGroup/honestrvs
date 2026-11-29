@@ -28,7 +28,7 @@ const addOns = [
   { id: 'gen', icon: 'battery', name: 'Unlimited Generator', desc: 'On-demand power for your entire trip.', amount: 199, per: 'trip' },
   { id: 'dog', icon: 'paw', name: 'Dog Fee', desc: 'Per dog (service animals free).', amount: 100, per: 'unit', unit: 'dog', max: 2 },
   { id: 'delivery', icon: 'trailer', name: 'Trailer Delivery', desc: 'Local delivery, setup, and pickup (trailers).', amount: 399, per: 'trip', towableOnly: true },
-  { id: 'cart', icon: 'cart', name: 'Golf Cart Rental', desc: 'Golf cart rental via 3rd party partner.', amount: 199, per: 'unitNight', unitLabel: 'day' },
+  { id: 'cart', icon: 'cart', name: 'Golf Cart Rental', desc: 'Golf cart rental via 3rd party partner.', amount: 199, per: 'night' },
   { id: 'cartdel', icon: 'cartMove', name: 'Golf Cart Delivery', desc: 'Delivery and pickup for your rented golf cart.', amount: 199, per: 'trip' }
 ]
 
@@ -393,13 +393,21 @@ const PRICE_GROUPS = [
   { label: 'Class A', match: t => t === 'Class A' }
 ]
 
+const MONTHLY_RATES = {
+  'Travel Trailers': 2495,
+  'Toy Hauler and Fifth Wheels': 2995,
+  'Class C': 4495,
+  'Class B': 3495,
+  'Class A': 4995
+}
+
 const SavingsTable = () => {
   const cols = PRICE_GROUPS.map(g => {
     const rates = rvs.filter(r => g.match(r.type) && r.price).map(r => r.price)
-    return { ...g, min: Math.min(...rates), max: Math.max(...rates), has: rates.length > 0 }
+    const avg = rates.length > 0 ? Math.round(rates.reduce((a, b) => a + b, 0) / rates.length) : 0
+    return { ...g, avg, has: rates.length > 0 }
   }).filter(c => c.has)
   const rows = [1, 2, 3, 4, 5, 6, 7]
-  const span = (lo, hi) => lo === hi ? money(lo) : `${money(lo)} to ${money(hi)}`
   const saveNight = n => PER_TRIP * FEES * (1 - 1 / n)
   return (
     <section id="pricing" style={{ background: '#F7F3F9', padding: '48px 20px', scrollMarginTop: '90px' }}>
@@ -425,13 +433,23 @@ const SavingsTable = () => {
                   <td className="len">{n === 1 ? '1 Night' : n === 7 ? '7 Nights (1 Week)' : `${n} Nights`}</td>
                   {cols.map(c => (
                     <td key={c.label}>
-                      <span className="tot">{span(packageTotal(c.min, n), packageTotal(c.max, n))}</span>
-                      {n > 1 && <span className="per">{span(allInNight(c.min, n), allInNight(c.max, n))} per night</span>}
+                      <span className="tot">{money(packageTotal(c.avg, n))}</span>
+                      {n > 1 && <span className="per">{money(allInNight(c.avg, n))} per night</span>}
                     </td>
                   ))}
                   <td className="save">{n === 1 ? '-' : money(saveNight(n))}</td>
                 </tr>
               ))}
+              <tr className="monthly-row">
+                <td className="len">30 Nights (Monthly)</td>
+                {cols.map(c => (
+                  <td key={c.label}>
+                    <span className="tot">{money(MONTHLY_RATES[c.label])}</span>
+                    <span className="per">{money(Math.round(MONTHLY_RATES[c.label] / 30))} per night</span>
+                  </td>
+                ))}
+                <td className="save" style={{ color: '#2e7d32', fontWeight: 800 }}>Best Value</td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -1086,6 +1104,9 @@ function App() {
         .save-table .per { display: block; color: #777; font-weight: 400; font-size: 0.78rem; margin-top: 2px; }
         .save-table .tot { display: block; font-weight: 800; color: #222; font-size: 0.98rem; }
         .save-table .th-sub { display: block; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em; opacity: 0.85; margin-top: 2px; }
+        .save-table .monthly-row td { background: linear-gradient(135deg, #f0e8f5 0%, #e8dff0 100%); border-top: 2px solid ${PURPLE}; }
+        .save-table .monthly-row td.len { background: linear-gradient(135deg, #f0e8f5 0%, #e8dff0 100%); font-size: 0.92rem; }
+        .save-table .monthly-row .tot { color: ${PURPLE}; font-size: 1.05rem; }
         .pkg-box { background: white; border-radius: 16px; padding: 24px 28px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); max-width: 900px; margin: 0 auto; }
         .pkg-list { list-style: none; display: grid; gap: 6px; }
         .pkg-list li { position: relative; padding-left: 22px; font-size: 0.92rem; color: #333; line-height: 1.5; }
@@ -1218,8 +1239,9 @@ function App() {
         .owner-gallery figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 14px 12px; color: white; font-weight: 700; font-size: 0.92rem; background: linear-gradient(0deg, rgba(40,10,50,0.75), rgba(40,10,50,0)); }
         .owner-note { max-width: 1100px; margin: 30px auto 0; background: #F4ECF7; border-radius: 18px; padding: 28px 32px; }
         .owner-note h3 { font-size: 1.3rem; font-weight: 800; color: ${DARK}; margin-bottom: 12px; }
-        .owner-note-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
-        .owner-note p { font-size: 0.98rem; line-height: 1.8; color: #333; }
+        .owner-note-cols { display: grid; grid-template-columns: 1fr auto 1fr; gap: 24px; align-items: stretch; }
+        .owner-note-cols::before { content: ''; width: 1px; background: rgba(74, 18, 89, 0.2); grid-column: 2; }
+        .owner-note p { font-size: 0.98rem; line-height: 1.8; color: #333; margin: 0; }
         .owner-sign { margin-top: 14px; font-size: 1.4rem !important; font-weight: 800; color: ${PURPLE} !important; font-style: italic; text-align: right; padding-right: 8px; }
         .book-ways { margin: 18px 0 10px; }
         .book-ways-h { font-size: 0.8rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: ${DARK}; margin-bottom: 8px; }
@@ -1233,7 +1255,7 @@ function App() {
         .book-opt.direct b, .book-opt.direct small, .book-opt.direct em { color: white; }
         .book-opt.direct:hover { background: ${DARK}; }
         .owner-title { color: ${PURPLE}; font-weight: 700; line-height: 1.45; margin: 4px 0 16px; }
-        @media (max-width: 900px) { .owner-gallery { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 220px; } .owner-note-cols { grid-template-columns: 1fr; gap: 12px; } }
+        @media (max-width: 900px) { .owner-gallery { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 220px; } .owner-note-cols { grid-template-columns: 1fr; gap: 12px; } .owner-note-cols::before { display: none; } }
         @media (max-width: 520px) { .owner-gallery { grid-auto-rows: 180px; gap: 10px; } .owner-note { padding: 22px 20px; } }
         @media (max-width: 720px) { .owner-card { grid-template-columns: 1fr; text-align: center; } .owner-photo { margin: 0 auto; width: 180px; height: 180px; } .owner-card .eyebrow-dark { justify-content: center !important; } }
         .faq-item { background: white; border: 1px solid #EFEAF2; border-radius: 12px; margin-bottom: 10px; box-shadow: 0 2px 8px rgba(58,14,71,0.05); }
