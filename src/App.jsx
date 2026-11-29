@@ -149,17 +149,21 @@ const PackageIncludes = ({ compact }) => {
 
 const PURPLE = '#4A1259'
 
-// "Also listed on" - only platforms the fleet is actually listed on
+// "Also listed on" - platforms the fleet is listed on
 const PlatformLogos = () => (
-  <div style={{ display: 'flex', justifyContent: 'center', gap: '30px', flexWrap: 'wrap', alignItems: 'center' }}>
-    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#B8860B' }}>
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
-      <span style={{ fontWeight: 600, fontSize: '0.95rem' }}>Outdoorsy</span>
-    </div>
-    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#5A5A5A' }}>
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M19 17h2v-6h-2v6zm-4 0h2V7h-2v10zm-4 0h2v-4h-2v4zm-4 0h2v-2H7v2zM5 3v18h14V3H5z"/></svg>
-      <span style={{ fontWeight: 600, fontSize: '0.95rem' }}>RVshare</span>
-    </div>
+  <div style={{ display: 'flex', justifyContent: 'center', gap: '32px', flexWrap: 'wrap', alignItems: 'center' }}>
+    <a href="https://p2prvs.com" target="_blank" rel="noopener noreferrer" style={{ opacity: 0.85, transition: 'opacity 0.2s' }} onMouseOver={e => e.currentTarget.style.opacity = 1} onMouseOut={e => e.currentTarget.style.opacity = 0.85}>
+      <img src="/images/logos/p2prvs.svg" alt="P2PRVS" style={{ height: '32px', objectFit: 'contain' }} />
+    </a>
+    <a href="https://rvplusyou.com" target="_blank" rel="noopener noreferrer" style={{ opacity: 0.85, transition: 'opacity 0.2s' }} onMouseOver={e => e.currentTarget.style.opacity = 1} onMouseOut={e => e.currentTarget.style.opacity = 0.85}>
+      <img src="/images/logos/rvplusyou.svg" alt="RVPlusYou" style={{ height: '32px', objectFit: 'contain' }} />
+    </a>
+    <a href="https://outdoorsy.com" target="_blank" rel="noopener noreferrer" style={{ opacity: 0.85, transition: 'opacity 0.2s' }} onMouseOver={e => e.currentTarget.style.opacity = 1} onMouseOut={e => e.currentTarget.style.opacity = 0.85}>
+      <img src="/images/logos/outdoorsy.svg" alt="Outdoorsy" style={{ height: '32px', objectFit: 'contain' }} />
+    </a>
+    <a href="https://rvshare.com" target="_blank" rel="noopener noreferrer" style={{ opacity: 0.85, transition: 'opacity 0.2s' }} onMouseOver={e => e.currentTarget.style.opacity = 1} onMouseOut={e => e.currentTarget.style.opacity = 0.85}>
+      <img src="/images/logos/rvshare.svg" alt="RVshare" style={{ height: '32px', objectFit: 'contain' }} />
+    </a>
   </div>
 )
 
@@ -791,7 +795,62 @@ const HomePage = ({ go, dates, setDates, group, setGroup }) => {
       </section>
 
       <FAQ />
+      <ContactForm />
     </>
+  )
+}
+
+const ContactForm = () => {
+  const [form, setForm] = useState({ name: '', email: '', phone: '', message: '' })
+  const [status, setStatus] = useState('')
+
+  const handleSubmit = (e) => {
+    e.preventDefault()
+    const subject = encodeURIComponent(`Website Inquiry from ${form.name}`)
+    const body = encodeURIComponent(`Name: ${form.name}\nEmail: ${form.email}\nPhone: ${form.phone}\n\nMessage:\n${form.message}`)
+    window.location.href = `mailto:${EMAIL}?subject=${subject}&body=${body}`
+    setStatus('Opening email client...')
+  }
+
+  return (
+    <section id="contact" style={{ background: 'white', padding: '52px 20px', scrollMarginTop: '90px' }}>
+      <div style={{ maxWidth: '700px', margin: '0 auto' }}>
+        <p className="eyebrow-dark"><span />GET IN TOUCH<span /></p>
+        <h2 style={{ fontSize: 'clamp(1.6rem, 3.4vw, 2.2rem)', fontWeight: 800, color: DARK, textAlign: 'center', marginBottom: '8px' }}>Contact Us</h2>
+        <p style={{ textAlign: 'center', color: '#555', marginBottom: '28px' }}>Have a question or ready to book? Send us a message!</p>
+
+        <form onSubmit={handleSubmit} className="contact-form">
+          <div className="form-row">
+            <div className="form-field">
+              <label>Name *</label>
+              <input type="text" required value={form.name} onChange={e => setForm({...form, name: e.target.value})} placeholder="Your name" />
+            </div>
+            <div className="form-field">
+              <label>Phone</label>
+              <input type="tel" value={form.phone} onChange={e => setForm({...form, phone: e.target.value})} placeholder="Your phone number" />
+            </div>
+          </div>
+          <div className="form-field">
+            <label>Email *</label>
+            <input type="email" required value={form.email} onChange={e => setForm({...form, email: e.target.value})} placeholder="Your email address" />
+          </div>
+          <div className="form-field">
+            <label>Message *</label>
+            <textarea required value={form.message} onChange={e => setForm({...form, message: e.target.value})} placeholder="Tell us about your trip plans, questions, or anything else..." rows={5} />
+          </div>
+          <button type="submit" className="contact-submit">Send Message</button>
+          {status && <p style={{ textAlign: 'center', color: PURPLE, marginTop: '12px' }}>{status}</p>}
+        </form>
+
+        <div className="contact-alt">
+          <p>Or reach us directly:</p>
+          <div className="contact-methods">
+            <a href={`tel:${PHONE}`}><span>Call</span> {PHONE}</a>
+            <a href={`mailto:${EMAIL}`}><span>Email</span> {EMAIL}</a>
+          </div>
+        </div>
+      </div>
+    </section>
   )
 }
 
@@ -806,7 +865,7 @@ const OWNER_GALLERY = [
 ]
 
 const FAQ = () => {
-  const items = faqItems(rvs)
+  const items = faqItems()
   return (
     <section id="faq" style={{ background: '#FAF8FB', padding: '52px 20px', scrollMarginTop: '90px' }}>
       <div style={{ maxWidth: '900px', margin: '0 auto' }}>
@@ -815,7 +874,7 @@ const FAQ = () => {
         {items.map((f, i) => (
           <details key={i} className="faq-item" open>
             <summary><h3>{f.q}</h3></summary>
-            <p>{f.a}</p>
+            <div className="faq-answer" dangerouslySetInnerHTML={{ __html: f.a }} />
           </details>
         ))}
       </div>
@@ -1265,6 +1324,25 @@ function App() {
         .faq-item[open] summary::after { content: '-'; }
         .faq-item h3 { font-size: 1.02rem; font-weight: 700; color: ${DARK}; }
         .faq-item p { padding: 2px 20px 20px; margin: 0 20px 0 0; color: #444; line-height: 1.75; font-size: 0.95rem; max-width: 760px; text-wrap: pretty; }
+        .faq-answer { padding: 2px 20px 20px; margin: 0 20px 0 0; color: #444; line-height: 1.75; font-size: 0.95rem; max-width: 760px; }
+        .faq-answer a { color: ${PURPLE}; text-decoration: none; }
+        .faq-answer a:hover { text-decoration: underline; }
+        .contact-form { display: flex; flex-direction: column; gap: 16px; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .form-field { display: flex; flex-direction: column; gap: 6px; }
+        .form-field label { font-size: 0.85rem; font-weight: 700; color: ${DARK}; }
+        .form-field input, .form-field textarea { padding: 12px 14px; border: 1px solid #ddd; border-radius: 10px; font-size: 1rem; font-family: inherit; transition: border-color 0.2s; }
+        .form-field input:focus, .form-field textarea:focus { outline: none; border-color: ${PURPLE}; }
+        .form-field textarea { resize: vertical; min-height: 120px; }
+        .contact-submit { background: ${PURPLE}; color: white; border: none; padding: 14px 28px; border-radius: 10px; font-size: 1.1rem; font-weight: 700; cursor: pointer; transition: background 0.2s; }
+        .contact-submit:hover { background: ${DARK}; }
+        .contact-alt { margin-top: 28px; padding-top: 24px; border-top: 1px solid #eee; text-align: center; }
+        .contact-alt p { color: #666; font-size: 0.9rem; margin-bottom: 12px; }
+        .contact-methods { display: flex; justify-content: center; gap: 24px; flex-wrap: wrap; }
+        .contact-methods a { display: flex; align-items: center; gap: 8px; color: ${PURPLE}; text-decoration: none; font-weight: 600; font-size: 1rem; }
+        .contact-methods a span { background: #F4ECF7; padding: 6px 12px; border-radius: 6px; font-size: 0.85rem; }
+        .contact-methods a:hover { text-decoration: underline; }
+        @media (max-width: 600px) { .form-row { grid-template-columns: 1fr; } }
         .faq-item h3 { line-height: 1.4; text-wrap: balance; }
         .faq-item[open] summary { padding-bottom: 8px; }
         .rv-desc { color: #555; font-size: 0.88rem; margin-bottom: 14px; line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }

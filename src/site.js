@@ -16,33 +16,55 @@ export const ESSENTIALS = 99
 export const TAX_RATE = 0.0875
 export const PROCESSING_RATE = 0.10
 
-const rateRange = (fleet, test) => {
-  const r = fleet.filter(v => v.price && test(v.type)).map(v => v.price)
-  return r.length ? [Math.min(...r), Math.max(...r)] : null
-}
-const fmtRange = r => (r[0] === r[1] ? `$${r[0]}` : `$${r[0]} to $${r[1]}`)
-
-export const faqItems = (fleet) => {
-  const tt = rateRange(fleet, t => t === 'Travel Trailer')
-  const fw = rateRange(fleet, t => t === 'Fifth Wheel' || t === 'Toy Hauler')
-  const cc = rateRange(fleet, t => t === 'Class C')
-  const all = rateRange(fleet, () => true)
+export const faqItems = () => {
   return [
     {
       q: 'How much does it cost to rent an RV in San Diego?',
-      a: `Nightly rates at ${BRAND} run ${fmtRange(all)} per night${tt ? `: travel trailers ${fmtRange(tt)}` : ''}${fw ? `, fifth wheels and toy haulers ${fmtRange(fw)}` : ''}${cc ? `, Class C motorhomes ${fmtRange(cc)}` : ''}. Every trip also includes a $${TRIP_PREP} trip preparation charge and $${ESSENTIALS} Interior Essentials once per trip, plus 10% system processing and 8.75% taxes. The website shows the full TOTAL for 1 to 7 nights so there are no surprise fees. Holiday and special event dates are priced higher.`
+      a: '<a href="#pricing" style="color: #4A1259; font-weight: 700;">HONEST PRICING WITH STRAIGHT TOTALS AVAILABLE HERE</a>'
     },
     {
       q: 'What is included in the BASE STANDARD package?',
-      a: 'The nightly rental rate, a smart TV upgrade with streaming (Wi-Fi or hotspot required), essential supplies, a tutorial orientation walkthrough, trip start and trip end inspections, commercial coverage insurance or an insurance waiver for deliveries, an interior damage protection liability waiver for common occurrences, system processing and taxes. Every RV is professionally cleaned inside and washed outside between rentals, and starts each trip with full propane and full fuel.'
+      a: `<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px 32px;">
+<div>• Nightly rental rate</div>
+<div>• Smart TV upgrade with streaming</div>
+<div>• Essential supplies</div>
+<div>• Tutorial orientation walkthrough</div>
+<div>• Trip start and trip end inspections</div>
+<div>• Commercial coverage insurance</div>
+<div>• Interior damage protection waiver</div>
+<div>• System processing and taxes</div>
+<div>• Professional cleaning inside and out</div>
+<div>• Full propane and full fuel</div>
+</div>`
     },
     {
       q: 'What essential supplies come with every rental?',
-      a: 'Outdoor: power cable, fresh water hose and septic hose (blocks and chocks on request). Indoor: septic-safe toilet paper, hand soap, dish soap, sponge, paper towel roll, surface wipes, a pot and a pan, 4 camping sets of plates, bowls, cups and silverware, a small trash can with garbage bag, and a broom and mop. Extra camping sets are free on request the day of pickup.'
+      a: `<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px 32px;">
+<div><strong>Outdoor:</strong></div>
+<div><strong>Indoor:</strong></div>
+<div>• Power cable</div>
+<div>• Septic-safe toilet paper</div>
+<div>• Fresh water hose</div>
+<div>• Hand soap</div>
+<div>• Septic hose</div>
+<div>• Dish soap</div>
+<div>• Blocks and chocks (on request)</div>
+<div>• Sponge and paper towels</div>
+<div></div>
+<div>• Surface wipes</div>
+<div></div>
+<div>• Pot, pan and utensils</div>
+<div></div>
+<div>• 4 camping sets (plates, bowls, cups)</div>
+<div></div>
+<div>• Trash can with bag</div>
+<div></div>
+<div>• Broom and mop</div>
+</div>`
     },
     {
       q: 'Where do I pick up and return the RV?',
-      a: `Pickup and return are at ${PICKUP_NAME}, ${PICKUP_STREET}, ${PICKUP_CITY}, ${PICKUP_REGION} ${PICKUP_ZIP}. Pickup is at 2:00 PM and return is by 12:00 PM. Early pickup and late return can be requested as add-ons.`
+      a: `<strong>${PICKUP_NAME}</strong> - ${PICKUP_STREET}, ${PICKUP_CITY}, ${PICKUP_REGION} ${PICKUP_ZIP}<br/><br/>Pickup is at 2:00 PM | Return is at 12:00 PM<br/><br/>Early pickup and late return can be requested as add-ons.`
     },
     {
       q: 'Do you deliver RVs and trailers?',
@@ -50,23 +72,36 @@ export const faqItems = (fleet) => {
     },
     {
       q: 'What is the cancellation policy?',
-      a: 'Cancel the same day you book for a free full refund. Cancel 30 or more days before your trip and your payment becomes a future trip credit, less the 10% system processing. Within 30 days of your trip, bookings are non-refundable. Extenuating circumstances and emergencies are reviewed case by case.'
+      a: `<div style="display: grid; gap: 12px;">
+<div><strong>Same Day:</strong> Cancel the same day you book for a free full refund.</div>
+<div><strong>30+ Days Out:</strong> Your payment becomes a future trip credit, less 10% processing.</div>
+<div><strong>Within 30 Days:</strong> Bookings are non-refundable.</div>
+<div><em>Extenuating circumstances and emergencies are reviewed case by case.</em></div>
+</div>`
     },
     {
       q: 'Is there a discount for paying directly?',
       a: 'Yes. Pay direct with Zelle and the 10% system processing is waived.'
     },
     {
-      q: 'How many miles and generator hours are included?',
-      a: 'Motorhomes include 150 miles per night ($0.35 per mile after) and 6 generator hours per night ($5 per hour after). Travel trailers and fifth wheels have unlimited mileage.'
+      q: 'How many miles are included?',
+      a: `<strong>Motorhomes:</strong> 150 miles per night<br/>$1 per mile after + $100 Overage Fee (after exceeding 100 miles over allowance)<br/><br/><em>*Travel trailers and fifth wheels have unlimited mileage.</em>`
+    },
+    {
+      q: 'How many generator hours are included?',
+      a: `<strong>Motorhomes:</strong> 6 generator hours per night<br/>$5 per hour after + $100 Overage Fee (after exceeding 10 hours over allowance)<br/><br/><em>*Portable generators have unlimited hours.</em>`
     },
     {
       q: 'Are dogs allowed?',
-      a: 'Dogs are welcome with approval for a $100 fee per dog. Service animals are free.'
+      a: 'Dogs are welcome with approval for a $100 fee per dog.'
     },
     {
       q: 'Can I tow a trailer myself?',
       a: 'Yes, if your vehicle is rated to tow the trailer and has a brake controller and the right hitch. Each listing shows the towing requirement. Not sure? Ask before you book, or add delivery and setup.'
+    },
+    {
+      q: 'Want to enhance your experience?',
+      a: '<a href="#addons" style="color: #4A1259; font-weight: 700;">Select add-ons</a>'
     }
   ]
 }
