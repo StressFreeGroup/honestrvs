@@ -389,70 +389,57 @@ const RVCard = ({ rv, onOpen, nights }) => {
   )
 }
 
-const PRICE_GROUPS = [
-  { label: 'Travel Trailers', match: t => t === 'Travel Trailer' },
-  { label: 'Toy Hauler and Fifth Wheels', match: t => t === 'Toy Hauler' || t === 'Fifth Wheel' },
-  { label: 'Class C', match: t => t === 'Class C' },
-  { label: 'Class B', match: t => t === 'Class B' },
-  { label: 'Class A', match: t => t === 'Class A' }
-]
-
-const MONTHLY_RATES = {
-  'Travel Trailers': 2495,
-  'Toy Hauler and Fifth Wheels': 2995,
-  'Class C': 4495,
-  'Class B': 3495,
-  'Class A': 4995
+// Fixed pricing grid - all totals are hardcoded (taxes and fees included)
+const PRICING_DATA = {
+  'Travel Trailers': { 1: 525, 2: 699, 3: 879, 4: 999, 5: 1199, 6: 1349, 7: 1499, 30: 1999 },
+  'Toy Haulers':     { 1: 595, 2: 795, 3: 999, 4: 1149, 5: 1299, 6: 1375, 7: 1599, 30: 2995 },
+  'Fifth Wheels':    { 1: 695, 2: 950, 3: 1250, 4: 1550, 5: 1875, 6: 2125, 7: 2499, 30: 3995 },
+  'Class C':         { 1: 599, 2: 875, 3: 1099, 4: 1325, 5: 1545, 6: 1795, 7: 1999, 30: 4495 },
+  'Class B':         { 1: 575, 2: 825, 3: 999, 4: 1245, 5: 1499, 6: 1745, 7: 1899, 30: 3495 },
+  'Class A':         { 1: 800, 2: 999, 3: 1275, 4: 1599, 5: 1875, 6: 2225, 7: 2475, 30: 4995 }
 }
 
+const PRICE_COLUMNS = ['Travel Trailers', 'Toy Haulers', 'Fifth Wheels', 'Class C', 'Class B', 'Class A']
+
 const SavingsTable = () => {
-  const cols = PRICE_GROUPS.map(g => {
-    const rates = rvs.filter(r => g.match(r.type) && r.price).map(r => r.price)
-    const avg = rates.length > 0 ? Math.round(rates.reduce((a, b) => a + b, 0) / rates.length) : 0
-    return { ...g, avg, has: rates.length > 0 }
-  }).filter(c => c.has)
   const rows = [1, 2, 3, 4, 5, 6, 7]
-  const saveNight = n => PER_TRIP * FEES * (1 - 1 / n)
   return (
     <section id="pricing" style={{ background: '#F7F3F9', padding: '48px 20px', scrollMarginTop: '90px' }}>
-      <div style={{ maxWidth: '1140px', margin: '0 auto' }}>
+      <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
         <p className="eyebrow-dark"><span />CLEAR AND TRANSPARENT PRICING<span /></p>
         <h2 style={{ fontSize: 'clamp(1.6rem, 3.4vw, 2.2rem)', fontWeight: 800, color: DARK, textAlign: 'center' }}>SAVE by Adding Nights to Your Trip!</h2>
         <p style={{ textAlign: 'center', fontSize: '0.85rem', fontWeight: 700, letterSpacing: '0.18em', color: PURPLE, marginTop: '6px' }}>BROUGHT TO YOU BY ALWAYS HONEST RV RENTALS</p>
         <p style={{ fontSize: '1rem', color: '#555', textAlign: 'center', margin: '8px auto 24px', maxWidth: '760px', lineHeight: 1.6 }}>
-          TOTAL price for the BASE STANDARD package, system processing and taxes included. The per-trip costs are spread over every night you stay, so the longer the trip, the lower your nightly cost.
+          TOTAL price for the BASE STANDARD package, system processing and taxes included. The longer the trip, the lower your nightly cost.
         </p>
         <div className="save-wrap">
           <table className="save-table">
             <thead>
               <tr>
                 <th>Trip Length</th>
-                {cols.map(c => <th key={c.label}>{c.label}<span className="th-sub">TOTAL</span></th>)}
-                <th>You Save<span className="th-sub">per night</span></th>
+                {PRICE_COLUMNS.map(c => <th key={c}>{c}<span className="th-sub">TOTAL</span></th>)}
               </tr>
             </thead>
             <tbody>
               {rows.map(n => (
                 <tr key={n}>
                   <td className="len">{n === 1 ? '1 Night' : n === 7 ? '7 Nights (1 Week)' : `${n} Nights`}</td>
-                  {cols.map(c => (
-                    <td key={c.label}>
-                      <span className="tot">{money(packageTotal(c.avg, n))}</span>
-                      {n > 1 && <span className="per">{money(allInNight(c.avg, n))} per night</span>}
+                  {PRICE_COLUMNS.map(c => (
+                    <td key={c}>
+                      <span className="tot">{money(PRICING_DATA[c][n])}</span>
+                      {n > 1 && <span className="per">{money(Math.round(PRICING_DATA[c][n] / n))} per night</span>}
                     </td>
                   ))}
-                  <td className="save">{n === 1 ? '-' : money(saveNight(n))}</td>
                 </tr>
               ))}
               <tr className="monthly-row">
                 <td className="len">30 Nights (Monthly)</td>
-                {cols.map(c => (
-                  <td key={c.label}>
-                    <span className="tot">{money(MONTHLY_RATES[c.label])}</span>
-                    <span className="per">{money(Math.round(MONTHLY_RATES[c.label] / 30))} per night</span>
+                {PRICE_COLUMNS.map(c => (
+                  <td key={c}>
+                    <span className="tot">{money(PRICING_DATA[c][30])}</span>
+                    <span className="per">{money(Math.round(PRICING_DATA[c][30] / 30))} per night</span>
                   </td>
                 ))}
-                <td className="save" style={{ color: '#2e7d32', fontWeight: 800 }}>Best Value</td>
               </tr>
             </tbody>
           </table>
@@ -469,10 +456,6 @@ const SavingsTable = () => {
           <div className="fp-item">
             <strong>Pay direct with Zelle</strong>
             <span>The 10% system processing is waived.</span>
-          </div>
-          <div className="fp-item">
-            <strong>How "You Save" works</strong>
-            <span>Compared to the nightly cost of a 1-night trip.</span>
           </div>
         </div>
       </div>
