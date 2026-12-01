@@ -162,7 +162,7 @@ const PlatformLogos = () => (
       <img src="/images/logos/outdoorsy.svg" alt="Outdoorsy" style={{ height: '32px', objectFit: 'contain' }} />
     </a>
     <a href="https://rvshare.com" target="_blank" rel="noopener noreferrer" style={{ opacity: 0.85, transition: 'opacity 0.2s' }} onMouseOver={e => e.currentTarget.style.opacity = 1} onMouseOut={e => e.currentTarget.style.opacity = 0.85}>
-      <img src="/images/logos/rvshare.svg" alt="RVshare" style={{ height: '32px', objectFit: 'contain' }} />
+      <img src="/images/logos/rvshare.png" alt="RVshare" style={{ height: '32px', objectFit: 'contain' }} />
     </a>
   </div>
 )
@@ -376,13 +376,7 @@ const RVCard = ({ rv, onOpen, nights }) => {
         <p className="rv-desc">{rv.description}</p>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: '10px' }}>
           <span style={{ color: '#555', fontSize: '0.9rem' }}>Sleeps {rv.sleepsLabel} | {rv.length}</span>
-          {rv.price ? (
-            <span style={{ textAlign: 'right' }}>
-              <span style={{ color: PURPLE, fontWeight: 800, fontSize: '1.3rem' }}>${rv.price}</span>
-              <span style={{ color: PURPLE, fontSize: '0.85rem' }}>/night</span>
-              {nights > 0 && <span style={{ display: 'block', color: '#555', fontSize: '0.8rem' }}>{nights} nights from ${(rv.price * nights).toLocaleString()}</span>}
-            </span>
-          ) : <span style={{ color: PURPLE, fontWeight: 800, fontSize: '1rem' }}>Call for rate</span>}
+          <span style={{ color: PURPLE, fontWeight: 700, fontSize: '0.9rem' }}>Select dates for pricing</span>
         </div>
       </div>
     </div>
@@ -694,7 +688,7 @@ const HomePage = ({ go, dates, setDates, group, setGroup }) => {
           </p>
         )}
         <p style={{ color: '#666', fontSize: '0.85rem', marginBottom: '24px' }}>
-          Standard nightly rates shown, before 8.75% sales tax and optional add-ons. Holiday and event dates are priced higher. {filteredRVs.length} of {rvs.length} RVs shown.
+          Select your dates above to see package pricing. Holiday and event dates are priced higher. {filteredRVs.length} of {rvs.length} RVs shown.
         </p>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '22px' }}>
@@ -951,13 +945,8 @@ const RVDetailPage = ({ slug, onNavigate, dates = {} }) => {
         </div>
 
         <div style={{ background: 'white', border: '1px solid #e0e0e0', borderRadius: '12px', padding: '28px', alignSelf: 'start', boxShadow: '0 4px 20px rgba(0,0,0,0.08)' }}>
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', marginBottom: '6px' }}>
-            {rv.price ? <>
-              <span style={{ fontSize: '2rem', fontWeight: 700, color: PURPLE }}>${rv.price}</span>
-              <span style={{ color: '#666', fontSize: '1rem' }}>/ night</span>
-            </> : <span style={{ fontSize: '1.6rem', fontWeight: 700, color: PURPLE }}>Call for rate</span>}
-          </div>
-          <p style={{ fontSize: '0.8rem', color: '#666', marginBottom: '16px' }}>Standard nightly rate. Your TOTAL below is the BASE STANDARD package with system processing and taxes included.</p>
+          <p style={{ fontSize: '1.1rem', fontWeight: 700, color: PURPLE, marginBottom: '6px' }}>Package Pricing</p>
+          <p style={{ fontSize: '0.8rem', color: '#666', marginBottom: '16px' }}>Select your dates below to see your TOTAL. The BASE STANDARD package includes system processing and taxes.</p>
           {rv.price && <TripBuilder rv={rv} dates={dates} onChange={setTrip} />}
 
           <div className="book-ways">
@@ -1045,7 +1034,7 @@ function App() {
   useEffect(() => {
     const rv = route.startsWith('rv/') && rvs.find(r => r.slug === route.slice(3))
     document.title = rv
-      ? `${rv.name} Rental in San Diego | ${rv.price ? '$' + rv.price + '/night | ' : ''}Always Honest RV Rentals`
+      ? `${rv.name} Rental in San Diego | Always Honest RV Rentals`
       : 'Always Honest RV Rentals | San Diego RV, Motorhome and Trailer Rentals'
     const d = document.querySelector('meta[name="description"]')
     if (d) d.setAttribute('content', rv
